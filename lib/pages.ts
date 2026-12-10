@@ -63,17 +63,24 @@ export function getPageData(route: string): PageData | null {
     if (!fs.existsSync(filePath)) return null;
     const content = fs.readFileSync(filePath, "utf-8");
     const pageData = JSON.parse(content) as PageData;
+    const pageDataWithUpdatedHours = {
+      ...pageData,
+      bodyHtml: pageData.bodyHtml.replace(
+        "Mon – Sat: 9 am – 6 pm,<br>Sunday: CLOSED",
+        "Mon – Sat: 9 am – 6 pm,<br>Night Shift: 7:30 pm – 4:30 am,<br>Sunday: CLOSED",
+      ),
+    };
     const seoContent = getSeoPageContent(route);
 
     return seoContent
       ? {
-          ...pageData,
+          ...pageDataWithUpdatedHours,
           metaTitle: seoContent.metaTitle,
           metaDescription: seoContent.metaDescription,
           focusKeyword: seoContent.focusKeyword,
           seoContentHtml: seoContent.contentHtml,
         }
-      : pageData;
+      : pageDataWithUpdatedHours;
   } catch (err) {
     console.error(`Error reading page data for route ${route}:`, err);
     return null;
